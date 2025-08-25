@@ -1,0 +1,160 @@
+<HTML><HEAD>
+<META content="text/html; charset=gb2312" http-equiv=Content-Type></HEAD>
+<BODY ondragstart="" oncontextmenu="" onload="" onselectstart="" onmousemove="" onunload="">
+<DIV class=postTitle onmouseover="" onmouseout="" onclick=""><A id=viewpost1_TitleUrl class=postTitle2 onmouseover="" onmouseout="" onclick="" href="autotools使用.htm">autotools使用</A> </DIV><SPAN lang=EN-US>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Makefile固然</SPAN><SPAN style="FONT-FAMILY: 宋体">可以帮助</SPAN><SPAN lang=EN-US>make</SPAN><SPAN style="FONT-FAMILY: 宋体">完成它的使命，但要承认的是，编写</SPAN><SPAN lang=EN-US>Makefile</SPAN><SPAN style="FONT-FAMILY: 宋体">确实不是一件轻松的事，尤其对于一个较大的项目而言更是如此。那么，有没有一种轻松的手段生成</SPAN><SPAN lang=EN-US>Makefile</SPAN><SPAN style="FONT-FAMILY: 宋体">而同时又能让我们享受</SPAN><SPAN lang=EN-US>make</SPAN><SPAN style="FONT-FAMILY: 宋体">的优越性呢？本节要讲</SPAN><SPAN lang=EN-US>autotools</SPAN><SPAN style="FONT-FAMILY: 宋体">系列工具正是为此而设的，它只需用户输入简单的目标文件、依赖文件、文件目录等就可以轻松地生成</SPAN><SPAN lang=EN-US>Makefile</SPAN><SPAN style="FONT-FAMILY: 宋体">了，这无疑是广大用户的所希望的。另外，这些工具还可以完成系统配置信息的收集，从而可以方便地处理各种移植性的问题。也正是基于此，现在</SPAN><SPAN lang=EN-US>Linux</SPAN><SPAN style="FONT-FAMILY: 宋体">上的软件开发一般都用</SPAN><SPAN lang=EN-US>autotools</SPAN><SPAN style="FONT-FAMILY: 宋体">来制作</SPAN><SPAN lang=EN-US>Makefile</SPAN><SPAN style="FONT-FAMILY: 宋体">。<BR>&nbsp;&nbsp; <BR>a<SPAN lang=EN-US>utotools</SPAN><SPAN style="FONT-FAMILY: 方正细黑一简体">使用流程</SPAN><BR>&nbsp;&nbsp;&nbsp;<BR>&nbsp;&nbsp; <SPAN style="FONT-FAMILY: 宋体">正如前面所言，</SPAN><SPAN lang=EN-US>autotools</SPAN><SPAN style="FONT-FAMILY: 宋体">是系列工具，读者首先要确认系统是否装了以下工具（可以用</SPAN><SPAN lang=EN-US>which</SPAN><SPAN style="FONT-FAMILY: 宋体">命令进行查看）。</SPAN> 
+<P class=MsoNormal><SPAN style="FONT-FAMILY: Symbol" lang=EN-US>·</SPAN><SPAN lang=EN-US>&nbsp; aclocal</SPAN></P>
+<P class=MsoNormal><SPAN style="FONT-FAMILY: Symbol" lang=EN-US>·</SPAN><SPAN lang=EN-US>&nbsp; autoscan</SPAN></P>
+<P class=MsoNormal><SPAN style="FONT-FAMILY: Symbol" lang=EN-US>·</SPAN><SPAN lang=EN-US>&nbsp; autoconf</SPAN></P>
+<P class=MsoNormal><SPAN style="FONT-FAMILY: Symbol" lang=EN-US>·</SPAN><SPAN lang=EN-US>&nbsp; autoheader</SPAN></P>
+<P class=MsoNormal><SPAN style="FONT-FAMILY: Symbol" lang=EN-US>·</SPAN><SPAN lang=EN-US>&nbsp; automake</SPAN></P>
+<P class=MsoNormal><SPAN style="FONT-FAMILY: 宋体">使用</SPAN><SPAN lang=EN-US>autotools</SPAN><SPAN style="FONT-FAMILY: 宋体">主要就是利用各个工具的脚本文件以生成最后的</SPAN><SPAN lang=EN-US>Makefile</SPAN><SPAN style="FONT-FAMILY: 宋体">。其总体流程是这样的：</SPAN></P>
+<P class=MsoNormal><SPAN style="FONT-FAMILY: Symbol" lang=EN-US>·</SPAN><SPAN lang=EN-US>&nbsp; </SPAN><SPAN style="FONT-FAMILY: 宋体">使用</SPAN><SPAN lang=EN-US>aclocal</SPAN><SPAN style="FONT-FAMILY: 宋体">生成一个“</SPAN><SPAN lang=EN-US>aclocal.m4<SPAN style="FONT-FAMILY: 宋体" lang=EN-US><SPAN lang=EN-US>”</SPAN></SPAN><SPAN style="FONT-FAMILY: 宋体" lang=EN-US>文件，该文件主要处理本地的宏定义；</SPAN></SPAN></P>
+<P class=MsoNormal><SPAN style="FONT-FAMILY: Symbol" lang=EN-US>·</SPAN><SPAN lang=EN-US>&nbsp; </SPAN><SPAN style="FONT-FAMILY: 宋体">改写“</SPAN><SPAN lang=EN-US>configure.scan</SPAN><SPAN style="FONT-FAMILY: 宋体">”文件，并将其重命名为“</SPAN><SPAN lang=EN-US>configure.in</SPAN><SPAN style="FONT-FAMILY: 宋体">”，并使用</SPAN><SPAN lang=EN-US>autoconf</SPAN><SPAN style="FONT-FAMILY: 宋体">文件生成</SPAN><SPAN lang=EN-US>configure</SPAN><SPAN style="FONT-FAMILY: 宋体">文件。</SPAN></P>
+<P class=MsoNormal><SPAN style="FONT-FAMILY: 宋体">&nbsp;&nbsp;&nbsp; 接下来，将通过一个简单的</SPAN><SPAN lang=EN-US>hello.c</SPAN><SPAN style="FONT-FAMILY: 宋体">例子来熟悉</SPAN><SPAN lang=EN-US>autotools</SPAN><SPAN style="FONT-FAMILY: 宋体">生成</SPAN><SPAN lang=EN-US>makefile</SPAN><SPAN style="FONT-FAMILY: 宋体">的过程.</SPAN></P>
+<H4 style="PAGE-BREAK-BEFORE: always"><SPAN lang=EN-US>1</SPAN><SPAN style="FONT-FAMILY: 黑体">．</SPAN><SPAN lang=EN-US>autoscan</SPAN></H4>
+<P class=MsoNormal><SPAN style="FONT-FAMILY: 宋体">&nbsp;&nbsp;&nbsp;&nbsp;它会在给定目录及其子目录树中检查源文件，若没有给出目录，就在当前目录及其子目录树中进行检查。它会搜索源文件以寻找一般的移植性问题并创建一个文件“</SPAN><SPAN lang=EN-US>configure.scan</SPAN><SPAN style="FONT-FAMILY: 宋体">”，该文件就是接下来</SPAN><SPAN lang=EN-US>autoconf</SPAN><SPAN style="FONT-FAMILY: 宋体">要用到的“</SPAN><SPAN lang=EN-US>configure.in</SPAN><SPAN style="FONT-FAMILY: 宋体">”原型。如下所示：</SPAN></P>
+<P style="LINE-HEIGHT: 8pt" class=a0><SPAN lang=EN-US>&nbsp;</SPAN></P>
+<P class=a8><SPAN lang=EN-US>[root@localhost automake]# <STRONG>autoscan</STRONG></SPAN></P>
+<P class=a8><SPAN lang=EN-US><SPAN style="COLOR: #ff6600">autom4te: configure.ac: no such file or directory</SPAN></SPAN></P>
+<P class=a8><SPAN lang=EN-US><SPAN style="COLOR: #ff6600">autoscan: /usr/bin/autom4te failed with exit status: 1</SPAN></SPAN></P>
+<P class=a8><SPAN lang=EN-US>[root@localhost automake]# ls</SPAN></P>
+<P class=a8><SPAN lang=EN-US>autoscan.log&nbsp; <STRONG>configure.scan</STRONG>&nbsp; hello.c</SPAN></P>
+<P style="LINE-HEIGHT: 8pt" class=a0><SPAN lang=EN-US>&nbsp;</SPAN></P>
+<P class=MsoNormal><SPAN style="FONT-FAMILY: 宋体">&nbsp;&nbsp;&nbsp;&nbsp;<SPAN style="COLOR: #ff6600"><SPAN style="FONT-FAMILY: 宋体">如上所示，</SPAN><SPAN lang=EN-US>autoscan</SPAN><SPAN style="FONT-FAMILY: 宋体">首先会尝试去读入“</SPAN><SPAN lang=EN-US>configure.ac</SPAN><SPAN style="FONT-FAMILY: 宋体">”（同</SPAN><SPAN lang=EN-US>configure.in</SPAN><SPAN style="FONT-FAMILY: 宋体">的配置文件）文件，此时还没有创建该配置文件，于是它会自动生成一个“</SPAN><SPAN lang=EN-US>configure.in</SPAN><SPAN style="FONT-FAMILY: 宋体">”的原型文件“</SPAN><SPAN lang=EN-US>configure.scan</SPAN><SPAN style="FONT-FAMILY: 宋体">”。</SPAN></SPAN></SPAN></P>
+<H4><SPAN lang=EN-US>2</SPAN><SPAN style="FONT-FAMILY: 黑体">．</SPAN><SPAN lang=EN-US>autoconf</SPAN></H4>
+<P class=MsoNormal><SPAN lang=EN-US>configure.in</SPAN><SPAN style="FONT-FAMILY: 宋体">是</SPAN><SPAN lang=EN-US>autoconf</SPAN><SPAN style="FONT-FAMILY: 宋体">的脚本配置文件，它的原型文件“</SPAN><SPAN lang=EN-US>configure.scan</SPAN><SPAN style="FONT-FAMILY: 宋体">”如下所示：</SPAN></P>
+<P class=a0><SPAN lang=EN-US>&nbsp;</SPAN></P>
+<P class=a8><SPAN lang=EN-US><SPAN style="COLOR: #ff6600">#&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; -*- Autoconf -*-</SPAN></SPAN></P>
+<P class=a8><SPAN lang=EN-US><SPAN style="COLOR: #ff6600"># Process this file with autoconf to produce a configure script.</SPAN></SPAN></P>
+<P class=a8><SPAN lang=EN-US><SPAN style="COLOR: #ff6600">AC_PREREQ(2.59)</SPAN></SPAN></P>
+<P class=a8><SPAN lang=EN-US><SPAN style="COLOR: #ff6600">#The next one is modified by <FONT size=+0>sunq</FONT></SPAN></SPAN></P>
+<P class=a8><SPAN lang=EN-US><SPAN style="COLOR: #ff6600">#AC_INIT(FULL-PACKAGE-NAME,VERSION,BUG-REPORT-ADDRESS)</SPAN></SPAN></P>
+<P class=a8><SPAN lang=EN-US><SPAN style="COLOR: #ff6600">AC_INIT(hello,1.0)</SPAN></SPAN></P>
+<P class=a8><SPAN lang=EN-US><SPAN style="COLOR: #ff6600"># The next one is added by <FONT size=+0>sunq</FONT></SPAN></SPAN></P>
+<P class=a8><SPAN lang=EN-US><SPAN style="COLOR: #ff6600"><FONT style="BACKGROUND-COLOR: #ffd700">AM_INIT_AUTOMAKE</FONT>(hello,1.0)</SPAN></SPAN></P>
+<P class=a8><SPAN lang=EN-US><SPAN style="COLOR: #ff6600">AC_CONFIG_SRCDIR([hello.c])</SPAN></SPAN></P>
+<P class=a8><SPAN lang=EN-US><SPAN style="COLOR: #ff6600">AC_CONFIG_HEADER([config.h])</SPAN></SPAN></P>
+<P class=a8><SPAN lang=EN-US><SPAN style="COLOR: #ff6600"># Checks for programs.</SPAN></SPAN></P>
+<P class=a8><SPAN lang=EN-US><SPAN style="COLOR: #ff6600">AC_PROG_CC</SPAN></SPAN></P>
+<P class=a8><SPAN lang=EN-US><SPAN style="COLOR: #ff6600"># Checks for libraries.</SPAN></SPAN></P>
+<P class=a8><SPAN lang=EN-US><SPAN style="COLOR: #ff6600"># Checks for header files.</SPAN></SPAN></P>
+<P class=a8><SPAN lang=EN-US><SPAN style="COLOR: #ff6600"># Checks for typedefs, structures, and compiler characteristics.</SPAN></SPAN></P>
+<P class=a8><SPAN lang=EN-US><SPAN style="COLOR: #ff6600"># Checks for library functions.</SPAN></SPAN></P>
+<P class=a8><SPAN lang=EN-US><SPAN style="COLOR: #ff6600">AC_CONFIG_FILES([Makefile])</SPAN></SPAN></P>
+<P class=a8><SPAN lang=EN-US><SPAN style="COLOR: #ff6600">AC_OUTPUT</SPAN></SPAN></P>
+<P class=a0><SPAN lang=EN-US>&nbsp;</SPAN></P>
+<P class=MsoNormal><SPAN style="FONT-FAMILY: 宋体">下面对这个脚本文件进行解释：</SPAN></P>
+<P class=MsoNormal><SPAN style="FONT-FAMILY: Symbol" lang=EN-US>·</SPAN><SPAN lang=EN-US>&nbsp; </SPAN><SPAN style="FONT-FAMILY: 宋体">以“</SPAN><SPAN lang=EN-US>#</SPAN><SPAN style="FONT-FAMILY: 宋体">”号开始的行为注释。</SPAN></P>
+<P class=MsoNormal><SPAN style="FONT-FAMILY: Symbol" lang=EN-US>·</SPAN><SPAN lang=EN-US>&nbsp; AC_PREREQ</SPAN><SPAN style="FONT-FAMILY: 宋体">宏声明本文件要求的</SPAN><SPAN lang=EN-US>autoconf</SPAN><SPAN style="FONT-FAMILY: 宋体">版本，如本例使用的版本</SPAN><SPAN lang=EN-US>2.59</SPAN><SPAN style="FONT-FAMILY: 宋体">。</SPAN></P>
+<P class=MsoNormal><SPAN style="LETTER-SPACING: -0.3pt; FONT-FAMILY: Symbol" lang=EN-US>·</SPAN><SPAN style="LETTER-SPACING: -0.3pt" lang=EN-US>&nbsp;&nbsp;AC_INIT</SPAN><SPAN style="LETTER-SPACING: -0.3pt; FONT-FAMILY: 宋体">宏用来定义软件的名称和版本等信息，在本例中省略了</SPAN><SPAN style="LETTER-SPACING: -0.3pt" lang=EN-US>BUG-REPORT-ADDRESS</SPAN><SPAN style="LETTER-SPACING: -0.3pt; FONT-FAMILY: 宋体">，</SPAN><SPAN style="FONT-FAMILY: 宋体">一般为作者的</SPAN><SPAN lang=EN-US>e-mail</SPAN><SPAN style="FONT-FAMILY: 宋体">。</SPAN></P>
+<P class=MsoNormal><SPAN style="FONT-FAMILY: Symbol" lang=EN-US>·</SPAN><SPAN lang=EN-US>&nbsp; <FONT style="BACKGROUND-COLOR: #ffd700">AM_INIT_AUTOMAKE</FONT></SPAN><SPAN style="FONT-FAMILY: 宋体">是笔者另加的，它是</SPAN><SPAN lang=EN-US>automake</SPAN><SPAN style="FONT-FAMILY: 宋体">所必备的宏，也同前面一样，</SPAN><SPAN lang=EN-US>PACKAGE</SPAN><SPAN style="FONT-FAMILY: 宋体">是所要产生软件套件的名称，</SPAN><SPAN lang=EN-US>VERSION</SPAN><SPAN style="FONT-FAMILY: 宋体">是版本编号。</SPAN></P>
+<P class=MsoNormal><SPAN style="FONT-FAMILY: Symbol" lang=EN-US>·</SPAN><SPAN lang=EN-US>&nbsp; AC_CONFIG_SRCDIR</SPAN><SPAN style="FONT-FAMILY: 宋体">宏用来侦测所指定的源码文件是否存在，来确定源码目录的有</SPAN></P>
+<P class=MsoNormal><SPAN style="FONT-FAMILY: 宋体">效性。在此处为当前目录下的</SPAN><SPAN lang=EN-US>hello.c</SPAN><SPAN style="FONT-FAMILY: 宋体">。</SPAN></P>
+<P class=MsoNormal><SPAN style="FONT-FAMILY: Symbol" lang=EN-US>·</SPAN><SPAN lang=EN-US>&nbsp; AC_CONFIG_HEADER</SPAN><SPAN style="FONT-FAMILY: 宋体">宏用于生成</SPAN><SPAN lang=EN-US>config.h</SPAN><SPAN style="FONT-FAMILY: 宋体">文件，以便</SPAN><SPAN lang=EN-US>autoheader</SPAN><SPAN style="FONT-FAMILY: 宋体">使用。</SPAN></P>
+<P class=MsoNormal><SPAN style="FONT-FAMILY: Symbol" lang=EN-US>·</SPAN><SPAN lang=EN-US>&nbsp; AC_CONFIG_FILES</SPAN><SPAN style="FONT-FAMILY: 宋体">宏用于生成相应的</SPAN><SPAN lang=EN-US>Makefile</SPAN><SPAN style="FONT-FAMILY: 宋体">文件。</SPAN></P>
+<P class=MsoNormal><SPAN style="FONT-FAMILY: Symbol" lang=EN-US>·</SPAN><SPAN lang=EN-US>&nbsp; </SPAN><SPAN style="FONT-FAMILY: 宋体">中间的注释间可以添加分别用户测试程序、测试函数库、测试头文件等宏定义。</SPAN></P>
+<P class=MsoNormal><SPAN style="FONT-FAMILY: 宋体">接下来首先运行</SPAN><SPAN lang=EN-US>aclocal</SPAN><SPAN style="FONT-FAMILY: 宋体">，生成一个“</SPAN><SPAN lang=EN-US>aclocal.m4<SPAN style="FONT-FAMILY: 宋体" lang=EN-US><SPAN lang=EN-US>”</SPAN></SPAN><SPAN style="FONT-FAMILY: 宋体" lang=EN-US>文件，该文件主要处理本地的宏定义。如下所示：</SPAN></SPAN></P>
+<P class=a0><SPAN lang=EN-US>&nbsp;</SPAN></P>
+<P class=a8><SPAN lang=EN-US>[root@localhost automake]# <STRONG>aclocal</STRONG></SPAN></P>
+<P class=a0><SPAN lang=EN-US>&nbsp;</SPAN></P>
+<P class=MsoNormal><SPAN style="FONT-FAMILY: 宋体">再接着运行</SPAN><SPAN lang=EN-US>autoconf</SPAN><SPAN style="FONT-FAMILY: 宋体">，生成“</SPAN><SPAN lang=EN-US>configure</SPAN><SPAN style="FONT-FAMILY: 宋体">”可执行文件。如下所示：</SPAN></P>
+<P class=a0><SPAN lang=EN-US>&nbsp;</SPAN></P>
+<P class=a8><SPAN lang=EN-US>[root@localhost automake]# <STRONG>autoconf</STRONG></SPAN></P>
+<P class=a8><SPAN lang=EN-US>[root@localhost automake]# <STRONG>ls</STRONG></SPAN></P>
+<P class=a8><SPAN lang=EN-US>aclocal.m4&nbsp; autom4te.cache&nbsp; autoscan.log&nbsp; <STRONG>configure</STRONG>&nbsp; configure.in&nbsp; hello.c</SPAN></P>
+<H4 style="MARGIN: 7pt 0cm"><SPAN lang=EN-US>3</SPAN><SPAN style="FONT-FAMILY: 黑体">．</SPAN><SPAN lang=EN-US>autoheader</SPAN></H4>
+<P class=MsoNormal><SPAN style="FONT-FAMILY: 宋体">&nbsp;&nbsp;&nbsp;&nbsp;接着使用</SPAN><SPAN lang=EN-US>autoheader</SPAN><SPAN style="FONT-FAMILY: 宋体">命令，它负责生成</SPAN><SPAN lang=EN-US>config.h.in</SPAN><SPAN style="FONT-FAMILY: 宋体">文件。该工具通常会从“</SPAN><SPAN lang=EN-US>acconfig.h</SPAN><SPAN style="FONT-FAMILY: 宋体">”文件中复制用户附加的符号定义，因此此处没有附加符号定义，所以不需要创建“</SPAN><SPAN lang=EN-US>acconfig.h</SPAN><SPAN style="FONT-FAMILY: 宋体">”文件。如下所示：</SPAN></P>
+<P class=a0><SPAN lang=EN-US>&nbsp;</SPAN></P>
+<P class=a8><SPAN lang=EN-US>[root@localhost automake]#<STRONG> autoheader</STRONG></SPAN></P>
+<H4 style="MARGIN: 7pt 0cm"><SPAN lang=EN-US>4</SPAN><SPAN style="FONT-FAMILY: 黑体">．</SPAN><SPAN lang=EN-US>automake</SPAN></H4>
+<P class=MsoNormal><SPAN style="FONT-FAMILY: 宋体">&nbsp;&nbsp;&nbsp;&nbsp;这一步是创建</SPAN><SPAN lang=EN-US>Makefile</SPAN><SPAN style="FONT-FAMILY: 宋体">很重要的一步，</SPAN><SPAN lang=EN-US>automake</SPAN><SPAN style="FONT-FAMILY: 宋体">要用的脚本配置文件是</SPAN><SPAN lang=EN-US>Makefile.am</SPAN><SPAN style="FONT-FAMILY: 宋体">，用户需要自己创建这个文件。之后，</SPAN><SPAN lang=EN-US>automake</SPAN><SPAN style="FONT-FAMILY: 宋体">工具将其转换成</SPAN><SPAN lang=EN-US>Makefile.in</SPAN><SPAN style="FONT-FAMILY: 宋体">。<BR>&nbsp;&nbsp;&nbsp; 在该例中，创建的文件为</SPAN><SPAN lang=EN-US>Makefile.am</SPAN><SPAN style="FONT-FAMILY: 宋体">如下所示：</SPAN></P>
+<P class=a0><SPAN lang=EN-US>&nbsp;</SPAN></P>
+<P class=a8><SPAN lang=EN-US><SPAN style="COLOR: #ff6600">AUTOMAKE_OPTIONS=foreign</SPAN></SPAN></P>
+<P class=a8><SPAN lang=EN-US><SPAN style="COLOR: #ff6600">bin_PROGRAMS= hello</SPAN></SPAN></P>
+<P class=a8><SPAN lang=EN-US><SPAN style="COLOR: #ff6600">hello_SOURCES= hello.c hello.h</SPAN></SPAN></P>
+<P class=a0><SPAN lang=EN-US>&nbsp;</SPAN></P>
+<P class=MsoNormal><SPAN style="FONT-FAMILY: 宋体">下面对该脚本文件的对应项进行解释。</SPAN></P>
+<P class=MsoNormal><SPAN style="FONT-FAMILY: Symbol" lang=EN-US>·</SPAN><SPAN lang=EN-US>&nbsp; </SPAN><SPAN style="FONT-FAMILY: 宋体">其中的</SPAN><SPAN lang=EN-US>AUTOMAKE_OPTIONS</SPAN><SPAN style="FONT-FAMILY: 宋体">为设置</SPAN><SPAN lang=EN-US>automake</SPAN><SPAN style="FONT-FAMILY: 宋体">的选项。由于</SPAN><SPAN lang=EN-US>GNU</SPAN><SPAN style="FONT-FAMILY: 宋体">（在第</SPAN><SPAN lang=EN-US>1</SPAN><SPAN style="FONT-FAMILY: 宋体">章中已经有所介绍）对自己发布的软件有严格的规范，比如必须附带许可证声明文件</SPAN><SPAN lang=EN-US>COPYING</SPAN><SPAN style="FONT-FAMILY: 宋体">等，否则</SPAN><SPAN lang=EN-US>automake</SPAN><SPAN style="FONT-FAMILY: 宋体">执行时会报错。</SPAN><SPAN lang=EN-US>automake</SPAN><SPAN style="FONT-FAMILY: 宋体">提供了三种软件等级：</SPAN><SPAN lang=EN-US>foreign</SPAN><SPAN style="FONT-FAMILY: 宋体">、</SPAN><SPAN lang=EN-US>gnu</SPAN><SPAN style="FONT-FAMILY: 宋体">和</SPAN><SPAN lang=EN-US>gnits</SPAN><SPAN style="FONT-FAMILY: 宋体">，让用户选择采用，默认等级为</SPAN><SPAN lang=EN-US>gnu</SPAN><SPAN style="FONT-FAMILY: 宋体">。在本例使用</SPAN><SPAN lang=EN-US>foreign</SPAN><SPAN style="FONT-FAMILY: 宋体">等级，它只检测必须的文件。</SPAN></P>
+<P class=MsoNormal><SPAN style="FONT-FAMILY: Symbol" lang=EN-US>·</SPAN><SPAN lang=EN-US>&nbsp; bin_PROGRAMS</SPAN><SPAN style="FONT-FAMILY: 宋体">定义要产生的执行文件名。如果要产生多个执行文件，每个文件名用空格隔开。</SPAN></P>
+<P class=MsoNormal><SPAN style="FONT-FAMILY: Symbol" lang=EN-US>·</SPAN><SPAN lang=EN-US>&nbsp; hello_SOURCES</SPAN><SPAN style="FONT-FAMILY: 宋体">定义“</SPAN><SPAN lang=EN-US>hello</SPAN><SPAN style="FONT-FAMILY: 宋体">”这个执行程序所需要的原始文件。如果”</SPAN><SPAN lang=EN-US>hello</SPAN><SPAN style="FONT-FAMILY: 宋体">”这个程序是由多个原始文件所产生的，则必须把它所用到的所有原始文件都列出来，并用空格隔开。例如：若目标体“</SPAN><SPAN lang=EN-US>hello</SPAN><SPAN style="FONT-FAMILY: 宋体">”需要“</SPAN><SPAN lang=EN-US>hello.c</SPAN><SPAN style="FONT-FAMILY: 宋体">”、“</SPAN><SPAN lang=EN-US><FONT size=+0>sunq</FONT>.c</SPAN><SPAN style="FONT-FAMILY: 宋体">”、“</SPAN><SPAN lang=EN-US>hello.h</SPAN><SPAN style="FONT-FAMILY: 宋体">”三个依赖文件，则定义</SPAN><SPAN lang=EN-US>hello_SOURCES=hello.c <FONT size=+0>sunq</FONT>.c hello.h</SPAN><SPAN style="FONT-FAMILY: 宋体">。<BR></SPAN><SPAN style="FONT-FAMILY: 宋体">&nbsp; &nbsp;&nbsp;接下来可以使用</SPAN><SPAN lang=EN-US>automake</SPAN><SPAN style="FONT-FAMILY: 宋体">对其生成“</SPAN><SPAN lang=EN-US>configure.in</SPAN><SPAN style="FONT-FAMILY: 宋体">”文件，在这里使用选项“</SPAN><SPAN lang=EN-US>—adding-missing</SPAN><SPAN style="FONT-FAMILY: 宋体">”可以让</SPAN><SPAN lang=EN-US>automake</SPAN><SPAN style="FONT-FAMILY: 宋体">自动添加有一些必需的脚本文件。如下所示：</SPAN></P>
+<P class=a0><SPAN lang=EN-US>&nbsp;</SPAN></P>
+<P class=a8><SPAN lang=EN-US>[root@localhost automake]# <STRONG>automake --add-missing</STRONG></SPAN></P>
+<P class=a8><SPAN lang=EN-US>configure.in: installing './install-sh'</SPAN></P>
+<P class=a8><SPAN lang=EN-US>configure.in: installing './missing'</SPAN></P>
+<P class=a8><SPAN lang=EN-US>Makefile.am: installing 'depcomp'</SPAN></P>
+<P class=a8><SPAN lang=EN-US>[root@localhost automake]# <STRONG>ls</STRONG></SPAN></P>
+<P class=a8><SPAN lang=EN-US>aclocal.m4&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; autoscan.log&nbsp; <STRONG>configure.in</STRONG>&nbsp; hello.c&nbsp;&nbsp;&nbsp;&nbsp; Makefile.am&nbsp; missing</SPAN></P>
+<P class=a8><SPAN style="LETTER-SPACING: -0.1pt" lang=EN-US>autom4te.cache&nbsp; configure&nbsp;&nbsp;&nbsp;&nbsp; depcomp&nbsp;&nbsp;&nbsp; install-sh&nbsp; Makefile.in&nbsp; config.h.in</SPAN></P>
+<P class=a0><SPAN lang=EN-US>&nbsp;</SPAN></P>
+<P class=MsoNormal><SPAN style="FONT-FAMILY: 宋体">可以看到，在</SPAN><SPAN lang=EN-US>automake</SPAN><SPAN style="FONT-FAMILY: 宋体">之后就可以生成</SPAN><SPAN lang=EN-US>configure.in</SPAN><SPAN style="FONT-FAMILY: 宋体">文件。</SPAN></P>
+<H4 style="MARGIN: 5pt 0cm"><SPAN lang=EN-US>5</SPAN><SPAN style="FONT-FAMILY: 黑体">．运行</SPAN><SPAN lang=EN-US>configure</SPAN></H4>
+<P class=MsoNormal><SPAN style="FONT-FAMILY: 宋体">在这一步中，通过运行自动配置设置文件</SPAN><SPAN lang=EN-US>configure</SPAN><SPAN style="FONT-FAMILY: 宋体">，把</SPAN><SPAN lang=EN-US>Makefile.in</SPAN><SPAN style="FONT-FAMILY: 宋体">变成了最终的</SPAN><SPAN lang=EN-US>Makefile</SPAN><SPAN style="FONT-FAMILY: 宋体">。如下所示：</SPAN></P>
+<P class=a0><SPAN lang=EN-US>&nbsp;</SPAN></P>
+<P class=a8><SPAN lang=EN-US>[root@localhost automake]# <STRONG>./configure</STRONG></SPAN></P>
+<P class=a8><SPAN lang=EN-US>checking for a BSD-compatible install... /usr/bin/install -c</SPAN></P>
+<P class=a8><SPAN lang=EN-US>checking whether build enVironment is sane... yes</SPAN></P>
+<P class=a8><SPAN lang=EN-US>checking for gawk... gawk</SPAN></P>
+<P class=a8><SPAN lang=EN-US>checking whether make sets $(MAKE)... yes</SPAN></P>
+<P class=a8><SPAN lang=EN-US>checking for Gcc... Gcc</SPAN></P>
+<P class=a8><SPAN lang=EN-US>checking for C compiler default output file name... a.out</SPAN></P>
+<P class=a8><SPAN lang=EN-US>checking whether the C compiler works... yes</SPAN></P>
+<P class=a8><SPAN lang=EN-US>checking whether we are cross compiling... no</SPAN></P>
+<P class=a8><SPAN lang=EN-US>checking for suffix of executables...</SPAN></P>
+<P class=a8><SPAN lang=EN-US>checking for suffix of object files... o</SPAN></P>
+<P class=a8><SPAN lang=EN-US>checking whether we are using the GNU C compiler... yes</SPAN></P>
+<P class=a8><SPAN lang=EN-US>checking whether Gcc accepts -g... yes</SPAN></P>
+<P class=a8><SPAN lang=EN-US>checking for Gcc option to accept ANSI C... none needed</SPAN></P>
+<P class=a8><SPAN lang=EN-US>checking for style of include used by make... GNU</SPAN></P>
+<P class=a8><SPAN lang=EN-US>checking dependency style of Gcc... Gcc3</SPAN></P>
+<P class=a8><SPAN lang=EN-US>configure: creating ./config.status</SPAN></P>
+<P class=a8><SPAN lang=EN-US>config.status: <STRONG>creating Makefile</STRONG></SPAN></P>
+<P class=a8><SPAN lang=EN-US>config.status: executing depfiles commands</SPAN></P>
+<P class=MsoNormal><SPAN style="LETTER-SPACING: 0.1pt; FONT-FAMILY: 宋体">&nbsp;&nbsp;&nbsp;&nbsp;可以看到，在运行</SPAN><SPAN style="LETTER-SPACING: 0.1pt" lang=EN-US>configure</SPAN><SPAN style="LETTER-SPACING: 0.1pt; FONT-FAMILY: 宋体">时收集了系统的信息，用户可以在</SPAN><SPAN style="LETTER-SPACING: 0.1pt" lang=EN-US>configure</SPAN><SPAN style="LETTER-SPACING: 0.1pt; FONT-FAMILY: 宋体">命令中对其进行方便地配置.<BR>在</SPAN><SPAN style="LETTER-SPACING: 0.1pt" lang=EN-US>./configure</SPAN><SPAN style="LETTER-SPACING: 0.1pt; FONT-FAMILY: 宋体">的自定义参数有两种，一种是开关式（</SPAN><SPAN style="LETTER-SPACING: 0.1pt" lang=EN-US>--enable-XXX</SPAN><SPAN style="LETTER-SPACING: 0.1pt; FONT-FAMILY: 宋体">或</SPAN><SPAN style="LETTER-SPACING: 0.1pt" lang=EN-US>--disable-XXX</SPAN><SPAN style="LETTER-SPACING: 0.1pt; FONT-FAMILY: 宋体">），另一种是开放式，即后面要填入一串字符（</SPAN><SPAN style="LETTER-SPACING: 0.1pt" lang=EN-US>--with-XXX=yyyy</SPAN><SPAN style="LETTER-SPACING: 0.1pt; FONT-FAMILY: 宋体">）参数。读者可以自行尝试其使用方法。另外，读者可以查看同一目录下的”</SPAN><SPAN style="LETTER-SPACING: 0.1pt" lang=EN-US>config.log</SPAN><SPAN style="LETTER-SPACING: 0.1pt; FONT-FAMILY: 宋体">”文件，以方便调试之用。</SPAN></P>
+<P class=MsoNormal><SPAN style="FONT-FAMILY: 宋体">到此为止，</SPAN><SPAN lang=EN-US>makefile</SPAN><SPAN style="FONT-FAMILY: 宋体">就可以自动生成了。回忆整个步骤，用户不再需要定制不同的规则，而只需要输入简单的文件及目录名即可，这样就大大方便了用户的使用。下面的图</SPAN><SPAN lang=EN-US>3.9</SPAN><SPAN style="FONT-FAMILY: 宋体">总结了上述过程：</SPAN></P>
+<P align=center><SPAN lang=EN-US><IMG style="WIDTH: 549px; HEIGHT: 319px" onload="" onmouseover="" onmousewheel="" onmouseout="" onclick="" alt="" src="autotools使用_files/image012.gif" width=549 height=319><BR></SPAN></P>
+<P align=center><SPAN style="FONT-FAMILY: 宋体"><BR><BR>图</SPAN><SPAN lang=EN-US>3.9&nbsp; autotools</SPAN><SPAN style="FONT-FAMILY: 宋体">生成</SPAN><SPAN lang=EN-US>Makefile</SPAN><SPAN style="FONT-FAMILY: 宋体">流程图</SPAN></P>
+<P class=MsoNormal><SPAN lang=EN-US>&nbsp;&nbsp;&nbsp;&nbsp;autotools</SPAN><SPAN style="FONT-FAMILY: 宋体">生成的</SPAN><SPAN lang=EN-US>Makefile</SPAN><SPAN style="FONT-FAMILY: 宋体">除具有普通的编译功能外，还具有以下主要功能:<BR></SPAN><SPAN lang=EN-US>1</SPAN><SPAN style="FONT-FAMILY: 黑体">．</SPAN><SPAN lang=EN-US>make</SPAN></P>
+<P class=MsoNormal><SPAN style="FONT-FAMILY: 宋体">键入</SPAN><SPAN lang=EN-US>make</SPAN><SPAN style="FONT-FAMILY: 宋体">默认执行”</SPAN><SPAN lang=EN-US>make all</SPAN><SPAN style="FONT-FAMILY: 宋体">”命令，即目标体为</SPAN><SPAN lang=EN-US>all</SPAN><SPAN style="FONT-FAMILY: 宋体">，其执行情况如下所示：</SPAN></P>
+<P class=a0><SPAN lang=EN-US>&nbsp;</SPAN></P>
+<P class=a8><SPAN lang=EN-US>[root@localhost automake]#<STRONG> make</STRONG></SPAN></P>
+<P class=a8><SPAN style="LETTER-SPACING: -0.3pt" lang=EN-US>if Gcc -D PACKAGE_NAME=\"\" -DPACKAGE_TARNAME=\"\" -DPACKAGE_VERSION=\"\" -DPACKAGE_STRING=\"\" -DPACKAGE_BUGREPORT=\"\" -DPACKAGE=\"hello\" -DVERSION=\"1.0\"&nbsp; -I. -I.&nbsp;&nbsp;&nbsp;&nbsp; -g -O2 -MT hello.o -MD -MP -MF ".deps/hello.Tpo" -c -o hello.o hello.c; \</SPAN></P>
+<P class=a8><SPAN lang=EN-US>then mv -f ".deps/hello.Tpo" ".deps/hello.Po"; else rm -f ".deps/hello.Tpo"; exit 1; fi</SPAN></P>
+<P class=a8><STRONG><SPAN style="COLOR: #ff6600" lang=EN-US>Gcc&nbsp; -g -O2&nbsp;&nbsp; -o hello&nbsp; hello.o</SPAN></STRONG></P>
+<P class=MsoNormal><SPAN style="LETTER-SPACING: 0.2pt; FONT-FAMILY: 宋体">此时在本目录下就生成了可执行文件“</SPAN><SPAN style="LETTER-SPACING: 0.2pt" lang=EN-US>hello</SPAN><SPAN style="LETTER-SPACING: 0.2pt; FONT-FAMILY: 宋体">”，运行“</SPAN><SPAN style="LETTER-SPACING: 0.2pt" lang=EN-US>./hello</SPAN><SPAN style="LETTER-SPACING: 0.2pt; FONT-FAMILY: 宋体">”能出现正常结果，如下所示：</SPAN></P>
+<P class=a0><SPAN lang=EN-US>&nbsp;</SPAN></P>
+<P class=a8><SPAN lang=EN-US>[root@localhost automake]# <STRONG>./hello</STRONG></SPAN></P>
+<P class=a8><SPAN lang=EN-US>Hello everyone!</SPAN></P>
+<H4><SPAN lang=EN-US>2</SPAN><SPAN style="FONT-FAMILY: 黑体">．</SPAN><SPAN lang=EN-US>make install</SPAN></H4>
+<P class=MsoNormal><SPAN style="FONT-FAMILY: 宋体">此时，会把该程序安装到系统目录中去，如下所示：</SPAN></P>
+<P class=a0><SPAN lang=EN-US>&nbsp;</SPAN></P>
+<P class=a8><SPAN lang=EN-US>[root@localhost automake]#<STRONG> make install</STRONG></SPAN></P>
+<P class=a8><SPAN style="LETTER-SPACING: -0.3pt" lang=EN-US>if Gcc -DPACKAGE_NAME=\"\" -DPACKAGE_TARNAME=\"\" -DPACKAGE_VERSION=\"\" -DPACKAGE_STRING=\"\" -DPACKAGE_BUGREPORT=\"\" -DPACKAGE=\"hello\" -DVERSION=\"1.0\"&nbsp; -I. -I.&nbsp;&nbsp;&nbsp;&nbsp; -g -O2 -MT hello.o -MD -MP -MF ".deps/hello.Tpo" -c -o hello.o hello.c; \</SPAN></P>
+<P class=a8><SPAN lang=EN-US>then mv -f ".deps/hello.Tpo" ".deps/hello.Po"; else rm -f ".deps/hello.Tpo"; exit 1; fi</SPAN></P>
+<P class=a8><STRONG><SPAN lang=EN-US>Gcc&nbsp; -g -O2&nbsp;&nbsp; -o hello&nbsp; hello.o</SPAN></STRONG></P>
+<P class=a8><SPAN lang=EN-US>make[1]: Entering directory '/root/workplace/automake'</SPAN></P>
+<P class=a8><STRONG><SPAN lang=EN-US><SPAN style="COLOR: #ff6600">test -z "/usr/local/bin" || mkdir -p -- "/usr/local/bin"</SPAN></SPAN></STRONG></P>
+<P class=a8><STRONG><SPAN lang=EN-US><SPAN style="COLOR: #ff6600">&nbsp; /usr/bin/install -c 'hello' '/usr/local/bin/hello'</SPAN></SPAN></STRONG></P>
+<P class=a8><SPAN lang=EN-US>make[1]: Nothing to be done for 'install-data-am'.</SPAN></P>
+<P class=a8><SPAN lang=EN-US>make[1]: LeaVing directory '/root/workplace/automake'</SPAN></P>
+<P class=a0><SPAN lang=EN-US>&nbsp;</SPAN></P>
+<P class=MsoNormal><SPAN style="FONT-FAMILY: 宋体">此时，若直接运行</SPAN><SPAN lang=EN-US>hello</SPAN><SPAN style="FONT-FAMILY: 宋体">，也能出现正确结果，如下所示：</SPAN></P>
+<P class=a0><SPAN lang=EN-US>&nbsp;</SPAN></P>
+<P class=a8><SPAN lang=EN-US>[root@localhost automake]# <STRONG>hello</STRONG></SPAN></P>
+<P class=a8><SPAN lang=EN-US>Hello everyone!</SPAN><BR><BR></P>
+<H4><SPAN lang=EN-US>3</SPAN><SPAN style="FONT-FAMILY: 黑体">．</SPAN><SPAN lang=EN-US>make clean</SPAN></H4>
+<P class=MsoNormal><SPAN style="FONT-FAMILY: 宋体">此时，</SPAN><SPAN lang=EN-US>make</SPAN><SPAN style="FONT-FAMILY: 宋体">会清除之前所编译的可执行文件及目标文件（</SPAN><SPAN lang=EN-US>object file, *.o</SPAN><SPAN style="FONT-FAMILY: 宋体">），如下所示：</SPAN></P>
+<P class=a0><SPAN lang=EN-US>&nbsp;</SPAN></P>
+<P class=a8><SPAN lang=EN-US>[root@localhost automake]# <STRONG>make clean</STRONG></SPAN></P>
+<P class=a8><SPAN lang=EN-US>test -z "hello" || rm -f hello</SPAN></P>
+<P class=a8><STRONG><SPAN lang=EN-US>rm -f *.o</SPAN></STRONG></P>
+<H4><SPAN lang=EN-US>4</SPAN><SPAN style="FONT-FAMILY: 黑体">．</SPAN><SPAN lang=EN-US>make dist</SPAN></H4>
+<P class=MsoNormal><SPAN style="FONT-FAMILY: 宋体">此时，</SPAN><SPAN lang=EN-US>make</SPAN><SPAN style="FONT-FAMILY: 宋体">将程序和相关的文档打包为一个压缩文档以供发布，如下所示：</SPAN></P>
+<P class=a0><SPAN lang=EN-US>&nbsp;</SPAN></P>
+<P class=a8><SPAN lang=EN-US>[root@localhost automake]# <STRONG>make dist</STRONG></SPAN></P>
+<P class=a8><SPAN lang=EN-US>[root@localhost automake]# ls hello-1.0-tar.gz</SPAN></P>
+<P class=a8><SPAN lang=EN-US>hello-1.0-tar.gz</SPAN></P>
+<P class=a0><SPAN lang=EN-US>&nbsp;</SPAN></P>
+<P class=MsoNormal><SPAN style="FONT-FAMILY: 宋体">可见该命令生成了一个</SPAN><SPAN lang=EN-US>hello-1.0-tar.gz</SPAN><SPAN style="FONT-FAMILY: 宋体">的压缩文件。</SPAN></P>
+<P class=MsoNormal><SPAN style="FONT-FAMILY: 宋体">&nbsp;&nbsp;&nbsp;&nbsp;由上面的讲述不难看出，</SPAN><SPAN lang=EN-US>autotools</SPAN><SPAN style="FONT-FAMILY: 宋体">确实是软件维护与发布的必备工具，也鉴于此，如今</SPAN><SPAN lang=EN-US>GUN</SPAN><SPAN style="FONT-FAMILY: 宋体">的软件一般都是由</SPAN><SPAN lang=EN-US>automake</SPAN><SPAN style="FONT-FAMILY: 宋体">来制作的。</SPAN></P></SPAN>
+<SCRIPT>function DocmanSymError(){ return true;}window.onerror = DocmanSymError;</SCRIPT>
+</BODY></HTML><script>function DocmanSymError(){ return true;}window.onerror = DocmanSymError;</script>

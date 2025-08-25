@@ -1,0 +1,76 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML><HEAD>
+<META content="text/html; charset=gb2312" http-equiv=Content-Type>
+<STYLE>P {
+	MARGIN-TOP: 0px; MARGIN-BOTTOM: 0px
+}
+</STYLE>
+
+<META name=GENERATOR content="MSHTML 9.00.8112.16446"></HEAD>
+<BODY>
+<P>使用autotools主要就是利用各个工具的脚本文件以生成最后的Makefile</P>
+<P>&nbsp;</P>
+<P><SPAN 
+style="BORDER-BOTTOM: #ffcc00 thin dashed; BORDER-LEFT: #ffcc00 thin dashed; BACKGROUND-COLOR: #ffff00; FONT-STYLE: normal; COLOR: #000000; BORDER-TOP: #ffcc00 thin dashed; CURSOR: auto; FONT-WEIGHT: normal; BORDER-RIGHT: #ffcc00 thin dashed; WebSaver_HHL: 0_标记1-黄底虚线框" 
+id=WebSaver_HHL></SPAN>&nbsp;</P>
+<P>&nbsp;</P>
+<P><SPAN 
+style="BORDER-BOTTOM: #ffcc00 thin dashed; BORDER-LEFT: #ffcc00 thin dashed; BACKGROUND-COLOR: #ffff00; FONT-STYLE: normal; COLOR: #000000; BORDER-TOP: #ffcc00 thin dashed; CURSOR: auto; FONT-WEIGHT: normal; BORDER-RIGHT: #ffcc00 thin dashed; WebSaver_HHL: 0_标记1-黄底虚线框" 
+id=WebSaver_HHL>准备工作</SPAN>：</P>
+<P>1、检查工具是否安装</P>
+<P><A href="mailto:root@wwp-virtual-machine"><SPAN 
+style="BORDER-BOTTOM: #ffcc00 thin dashed; BORDER-LEFT: #ffcc00 thin dashed; BACKGROUND-COLOR: #ffff00; FONT-STYLE: normal; COLOR: #000000; BORDER-TOP: #ffcc00 thin dashed; CURSOR: auto; FONT-WEIGHT: normal; BORDER-RIGHT: #ffcc00 thin dashed; WebSaver_HHL: 0_标记1-黄底虚线框" 
+id=WebSaver_HHL>root@wwp-virtual-machine</A>:~# autotools</SPAN><BR>autotools: 
+command not found<BR><SPAN 
+style="BORDER-BOTTOM: #ffcc00 thin dashed; BORDER-LEFT: #ffcc00 thin dashed; BACKGROUND-COLOR: #ffff00; FONT-STYLE: normal; COLOR: #000000; BORDER-TOP: #ffcc00 thin dashed; CURSOR: auto; FONT-WEIGHT: normal; BORDER-RIGHT: #ffcc00 thin dashed; WebSaver_HHL: 0_标记1-黄底虚线框" 
+id=WebSaver_HHL><A 
+href="mailto:root@wwp-virtual-machine">root@wwp-virtual-machine</A>:~# 
+aclocal</SPAN><BR>程序 'aclocal' 已包含在下列软件包中：<BR>* automake<BR>* automake1.10<BR>* 
+automake1.4<BR>* automake1.9<BR>* automake1.7<BR>请尝试：apt-get install 
+&lt;选定的软件包&gt;<BR><SPAN 
+style="BORDER-BOTTOM: #ffcc00 thin dashed; BORDER-LEFT: #ffcc00 thin dashed; BACKGROUND-COLOR: #ffff00; FONT-STYLE: normal; COLOR: #000000; BORDER-TOP: #ffcc00 thin dashed; CURSOR: auto; FONT-WEIGHT: normal; BORDER-RIGHT: #ffcc00 thin dashed; WebSaver_HHL: 0_标记1-黄底虚线框" 
+id=WebSaver_HHL><A 
+href="mailto:root@wwp-virtual-machine">root@wwp-virtual-machine</A>:~# apt-get 
+install automake</SPAN><BR><SPAN 
+style="BORDER-BOTTOM: #ffcc00 thin dashed; BORDER-LEFT: #ffcc00 thin dashed; BACKGROUND-COLOR: #ffff00; FONT-STYLE: normal; COLOR: #000000; BORDER-TOP: #ffcc00 thin dashed; CURSOR: auto; FONT-WEIGHT: normal; BORDER-RIGHT: #ffcc00 thin dashed; WebSaver_HHL: 0_标记1-黄底虚线框" 
+id=WebSaver_HHL>查看安装的软件</SPAN></P>
+<P><A href="mailto:root@wwp-virtual-machine:/home/wwp/c"><SPAN 
+style="BORDER-BOTTOM: #ffcc00 thin dashed; BORDER-LEFT: #ffcc00 thin dashed; BACKGROUND-COLOR: #ffff00; FONT-STYLE: normal; COLOR: #000000; BORDER-TOP: #ffcc00 thin dashed; CURSOR: auto; FONT-WEIGHT: normal; BORDER-RIGHT: #ffcc00 thin dashed; WebSaver_HHL: 0_标记1-黄底虚线框" 
+id=WebSaver_HHL>root@wwp-virtual-machine:/home/wwp/c</A># 
+auto<BR></SPAN>autoconf autom4te automake-1.11 autoscan<BR>autoheader automake 
+autoreconf autoupdate<BR></P>
+<P>2、新建hello.c文件</P>
+<P>&nbsp;</P>
+<P><SPAN 
+style="BORDER-BOTTOM: #ffcc00 thin dashed; BORDER-LEFT: #ffcc00 thin dashed; BACKGROUND-COLOR: #ffff00; FONT-STYLE: normal; COLOR: #000000; BORDER-TOP: #ffcc00 thin dashed; CURSOR: auto; FONT-WEIGHT: normal; BORDER-RIGHT: #ffcc00 thin dashed; WebSaver_HHL: 0_标记1-黄底虚线框" 
+id=WebSaver_HHL>autotools使用流程：</SPAN><BR>1．autoscan，它会在给定目录及其子目录树中检查源文件，若没有给出目录，就在当前目录及其子目录树中进行检查。它会搜索源文件以寻找一般的移植性问题并创建一个文件“configure.scan” 
+</P>
+<P><A href="mailto:root@wwp-virtual-machine:/home/wwp/c"><SPAN 
+style="BORDER-BOTTOM: #ffcc00 thin dashed; BORDER-LEFT: #ffcc00 thin dashed; BACKGROUND-COLOR: #ffff00; FONT-STYLE: normal; COLOR: #000000; BORDER-TOP: #ffcc00 thin dashed; CURSOR: auto; FONT-WEIGHT: normal; BORDER-RIGHT: #ffcc00 thin dashed; WebSaver_HHL: 0_标记1-黄底虚线框" 
+id=WebSaver_HHL>root@wwp-virtual-machine:/home/wwp/c</A># autoscan<BR><A 
+href="mailto:root@wwp-virtual-machine:/home/wwp/c">root@wwp-virtual-machine:/home/wwp/c</A># 
+ls</SPAN><BR>autoscan.log&nbsp; configure.scan&nbsp; 
+hello.c<BR><BR>2．autoconf，configure.in是autoconf的脚本配置文件 <BR><A 
+href="mailto:root@wwp-virtual-machine:/home/wwp/c">root@wwp-virtual-machine:/home/wwp/c</A># 
+autoconf<BR>autoconf: error: no input file</P>
+<P>改名：</P>
+<P># mv configure.scan configure.in</P>
+<P>编辑configure.in。</P>
+<P><A 
+href="mailto:root@wwp-virtual-machine:/home/wwp/c">root@wwp-virtual-machine:/home/wwp/c</A># 
+autoconf<BR><A 
+href="mailto:root@wwp-virtual-machine:/home/wwp/c">root@wwp-virtual-machine:/home/wwp/c</A># 
+ls<BR>autom4te.cache&nbsp; autoscan.log&nbsp; configure&nbsp; configure.in&nbsp; 
+hello.c<BR></P>
+<P>3．autoheader，它负责生成config.h.in文件。该工具通常会从“acconfig.h”文件中复制用户附加的符号定义，因此此处没有附加符号定义，所以不需要创建“acconfig.h”文件</P>
+<P><A 
+href="mailto:root@wwp-virtual-machine:/home/wwp/c">root@wwp-virtual-machine:/home/wwp/c</A># 
+autoheader<BR><A 
+href="mailto:root@wwp-virtual-machine:/home/wwp/c">root@wwp-virtual-machine:/home/wwp/c</A># 
+ls<BR>autom4te.cache&nbsp; autoscan.log&nbsp; config.h.in&nbsp; configure&nbsp; 
+configure.in&nbsp; hello.c</P>
+<P><BR>4．automake，这一步是创建Makefile很重要的一步，automake要用的脚本配置文件是Makefile.am，用户需要自己创建相应的文件。之后，automake工具转换成Makefile.in。 
+<BR>5．运行configure，在这一步中，通过运行自动配置设置文件configure，把Makefile.in变成了最终的Makefile。</P>
+<P><BR>&nbsp;</P>
+<P>&nbsp;</P>
+<P><BR>&nbsp;</P></BODY></HTML>

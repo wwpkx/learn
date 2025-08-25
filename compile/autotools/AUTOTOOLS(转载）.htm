@@ -1,0 +1,182 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML><HEAD>
+<META content="text/html; charset=gb2312" http-equiv=Content-Type>
+<META name=GENERATOR content="MSHTML 9.00.8112.16446">
+<STYLE></STYLE>
+</HEAD>
+<BODY ondragstart="" oncontextmenu="" onload="" onselectstart="" onmousemove="" 
+onunload="">
+<DIV class="content-head clearfix" onmouseover="" onmouseout="" onclick="">
+<H2 class="title content-title">AUTOTOOLS(转载）</H2></DIV>
+<DIV id=content class="content mod-cs-content text-content clearfix" 
+onmouseover="" onmouseout="" onclick="">
+<P><STRONG>步骤1</STRONG><STRONG>：</STRONG>编写源码文件，<FONT 
+style="BACKGROUND-COLOR: #ffff00">hello.h和hello.c文件</FONT>。</P>
+<P>[root@localhost home]# vi hello.c</P>
+<P>#include"hello.h"</P>
+<P>int main()</P>
+<P>{</P>
+<P>printf("Hello world!\n");</P>
+<P>return 0;</P>
+<P>}</P>
+<P></P>
+<P>[root@localhost home]# vi hello.h</P>
+<P>#include&lt;stdio.h&gt;</P>
+<P><STRONG>步骤2</STRONG><STRONG>：</STRONG>在当前目录下建立auto目录。</P>
+<P>[root@localhost home]# mkdir ./auto </P>
+<P><STRONG>步骤3</STRONG><STRONG>：</STRONG>把hello文件复制到auto目录下。</P>
+<P>[root@localhost home]# cp hello.* ./auto </P>
+<P><SPAN 
+style="BORDER-BOTTOM: #ffcc00 thin dashed; BORDER-LEFT: #ffcc00 thin dashed; BACKGROUND-COLOR: #ffff00; FONT-STYLE: normal; COLOR: #000000; BORDER-TOP: #ffcc00 thin dashed; CURSOR: auto; FONT-WEIGHT: normal; BORDER-RIGHT: #ffcc00 thin dashed; WebSaver_HHL: 0_标记1-黄底虚线框" 
+id=WebSaver_HHL>此时auto目录下存在hello.h和hello.c文件</SPAN></P>
+<P><STRONG>步骤4</STRONG><STRONG>：</STRONG>输入命令autoscan。</P>
+<P>命令：</P>
+<P><SPAN 
+style="BORDER-BOTTOM: #ffcc00 thin dashed; BORDER-LEFT: #ffcc00 thin dashed; BACKGROUND-COLOR: #ffff00; FONT-STYLE: normal; COLOR: #000000; BORDER-TOP: #ffcc00 thin dashed; CURSOR: auto; FONT-WEIGHT: normal; BORDER-RIGHT: #ffcc00 thin dashed; WebSaver_HHL: 0_标记1-黄底虚线框" 
+id=WebSaver_HHL>[root@localhost home]# cd auto </P>
+<P>[root@localhost auto]# autoscan</P>
+<P>此时生成了2个文件 ，分别是 autoscan.log configure.scan </SPAN></P>
+<P>Autoscan会在给定的目录及其子目录树中检查源文件，若没有给出目录，就在当前目录及其子目录树中进行检查。它会搜索源文件以寻找一般的移植性问题并创建一个文件configure.scan</P>
+<P><STRONG><SPAN 
+style="BORDER-BOTTOM: #ffcc00 thin dashed; BORDER-LEFT: #ffcc00 thin dashed; BACKGROUND-COLOR: #ffff00; FONT-STYLE: normal; COLOR: #000000; BORDER-TOP: #ffcc00 thin dashed; CURSOR: auto; FONT-WEIGHT: normal; BORDER-RIGHT: #ffcc00 thin dashed; WebSaver_HHL: 0_标记1-黄底虚线框" 
+id=WebSaver_HHL>步骤5</STRONG><STRONG>：</STRONG>用vi编写configure.scan，并保存命名为configure.in，configure.in是autoconf的脚本配置文件。</SPAN></P>
+<P>命令：</P>
+<P><SPAN 
+style="BORDER-BOTTOM: #ffcc00 thin dashed; BORDER-LEFT: #ffcc00 thin dashed; BACKGROUND-COLOR: #ffff00; FONT-STYLE: normal; COLOR: #000000; BORDER-TOP: #ffcc00 thin dashed; CURSOR: auto; FONT-WEIGHT: normal; BORDER-RIGHT: #ffcc00 thin dashed; WebSaver_HHL: 0_标记1-黄底虚线框" 
+id=WebSaver_HHL>[root@localhost auto]# vi configure.scan </SPAN></P>
+<P>修改内容如下： </P>
+<P># -*- Autoconf -*-</P>
+<P># Process this file with autoconf to produce a configure script.</P>
+<P></P>
+<P>AC_PREREQ(2.57)</P>
+<P><SPAN 
+style="BORDER-BOTTOM: #ffcc00 thin dashed; BORDER-LEFT: #ffcc00 thin dashed; BACKGROUND-COLOR: #ffff00; FONT-STYLE: normal; COLOR: #000000; BORDER-TOP: #ffcc00 thin dashed; CURSOR: auto; FONT-WEIGHT: normal; BORDER-RIGHT: #ffcc00 thin dashed; WebSaver_HHL: 0_标记1-黄底虚线框" 
+id=WebSaver_HHL>AC_INIT(hello,1.0)</SPAN></P>
+<P><FONT size=+0><SPAN 
+style="BORDER-BOTTOM: #ffcc00 thin dashed; BORDER-LEFT: #ffcc00 thin dashed; BACKGROUND-COLOR: #ffff00; FONT-STYLE: normal; COLOR: #000000; BORDER-TOP: #ffcc00 thin dashed; CURSOR: auto; FONT-WEIGHT: normal; BORDER-RIGHT: #ffcc00 thin dashed; WebSaver_HHL: 0_标记1-黄底虚线框" 
+id=WebSaver_HHL>AM_INIT_AUTOMAKE</FONT>(hello,1.0)</SPAN></P>
+<P>AC_CONFIG_SRCDIR([hello.c])</P>
+<P>AM_CONFIG_HEADER([config.h])</P>
+<P></P>
+<P># Checks for programs.</P>
+<P>AC_PROG_CC </P>
+<P># Checks for libraries.</P>
+<P></P>
+<P># Checks for header files.</P>
+<P></P>
+<P># Checks for typedefs, structures, and compiler characteristics.</P>
+<P></P>
+<P># Checks for library functions.</P>
+<P><SPAN 
+style="BORDER-BOTTOM: #ffcc00 thin dashed; BORDER-LEFT: #ffcc00 thin dashed; BACKGROUND-COLOR: #ffff00; FONT-STYLE: normal; COLOR: #000000; BORDER-TOP: #ffcc00 thin dashed; CURSOR: auto; FONT-WEIGHT: normal; BORDER-RIGHT: #ffcc00 thin dashed; WebSaver_HHL: 0_标记1-黄底虚线框" 
+id=WebSaver_HHL>AC_CONFIG_FILES([Makefile])</SPAN></P>
+<P>AC_OUTPUT<STRONG>下面对这个脚本文件进行解释：</STRONG></P>
+<P><STRONG>AC_PREREQ</STRONG><STRONG>宏声明本文件要求的autoconf</STRONG><STRONG>版本，本例使用的版本为2.57</STRONG></P>
+<P><STRONG>AC_INIT</STRONG><STRONG>宏用来定义软件的名称和版本等信息</STRONG></P>
+<P><STRONG><FONT 
+size=+0>AM_INIT_AUTOMAKE</FONT></STRONG><STRONG>是笔者另加的，它是automake</STRONG><STRONG>所必备的宏。</STRONG></P>
+<P><STRONG>AC_CONFIG_SRCDIR</STRONG><STRONG>宏用来侦测所指定的源码文件是否存在，来确定源码目录的有效性，在此处为当前目录下的hello.c</STRONG></P>
+<P><STRONG>AC_CONFIG_HEADER</STRONG><STRONG>宏用于生成config.h</STRONG><STRONG>文件，以便autoheader</STRONG><STRONG>使用。</STRONG></P>
+<P><STRONG>步骤6</STRONG><STRONG>：</STRONG>运行命令aclocal</P>
+<P>命令：</P>
+<P><SPAN 
+style="BORDER-BOTTOM: #ffcc00 thin dashed; BORDER-LEFT: #ffcc00 thin dashed; BACKGROUND-COLOR: #ffff00; FONT-STYLE: normal; COLOR: #000000; BORDER-TOP: #ffcc00 thin dashed; CURSOR: auto; FONT-WEIGHT: normal; BORDER-RIGHT: #ffcc00 thin dashed; WebSaver_HHL: 0_标记1-黄底虚线框" 
+id=WebSaver_HHL>[root@localhost auto]# aclocal</P>
+<P>生成文件aclocal.m4，该文件主要处理本地的宏定义。</SPAN></P>
+<P><STRONG>步骤7</STRONG><STRONG>：</STRONG>运行autoconf</P>
+<P>命令：</P>
+<P><SPAN 
+style="BORDER-BOTTOM: #ffcc00 thin dashed; BORDER-LEFT: #ffcc00 thin dashed; BACKGROUND-COLOR: #ffff00; FONT-STYLE: normal; COLOR: #000000; BORDER-TOP: #ffcc00 thin dashed; CURSOR: auto; FONT-WEIGHT: normal; BORDER-RIGHT: #ffcc00 thin dashed; WebSaver_HHL: 0_标记1-黄底虚线框" 
+id=WebSaver_HHL>[root@localhost auto]# autoconf</P>
+<P>生成2个文件：分别为autom4te.cache configure</SPAN></P>
+<P></P>
+<P><STRONG>步骤8</STRONG><STRONG>：</STRONG>运行autoheader</P>
+<P>命令：</P>
+<P><SPAN 
+style="BORDER-BOTTOM: #ffcc00 thin dashed; BORDER-LEFT: #ffcc00 thin dashed; BACKGROUND-COLOR: #ffff00; FONT-STYLE: normal; COLOR: #000000; BORDER-TOP: #ffcc00 thin dashed; CURSOR: auto; FONT-WEIGHT: normal; BORDER-RIGHT: #ffcc00 thin dashed; WebSaver_HHL: 0_标记1-黄底虚线框" 
+id=WebSaver_HHL>[root@localhost auto]# autoheader</P>
+<P>生成config.h.in</SPAN></P>
+<P><STRONG><SPAN 
+style="BORDER-BOTTOM: #ffcc00 thin dashed; BORDER-LEFT: #ffcc00 thin dashed; BACKGROUND-COLOR: #ffff00; FONT-STYLE: normal; COLOR: #000000; BORDER-TOP: #ffcc00 thin dashed; CURSOR: auto; FONT-WEIGHT: normal; BORDER-RIGHT: #ffcc00 thin dashed; WebSaver_HHL: 0_标记1-黄底虚线框" 
+id=WebSaver_HHL>步骤9：</STRONG>手动添加文件Makefile.am</SPAN></P>
+<P>[root@localhost auto]# vi Makefile.am</P>
+<P>内容如下：</P>
+<P><SPAN 
+style="BORDER-BOTTOM: #ffcc00 thin dashed; BORDER-LEFT: #ffcc00 thin dashed; BACKGROUND-COLOR: #ffff00; FONT-STYLE: normal; COLOR: #000000; BORDER-TOP: #ffcc00 thin dashed; CURSOR: auto; FONT-WEIGHT: normal; BORDER-RIGHT: #ffcc00 thin dashed; WebSaver_HHL: 0_标记1-黄底虚线框" 
+id=WebSaver_HHL>AUTOMAKE_OPTIONS=foreign</P>
+<P>bin_PROGRAMS=hello</P>
+<P>hello_SOURCES=hello.c hello.h</SPAN></P>
+<P>下面对该脚本文件的对应项进行解释。</P>
+<P>· 
+其中的AUTOMAKE_OPTIONS为设置automake的选项。由于GNU（在第1章中已经有所介绍）对自己发布的软件有严格的规范，比如必须附带许可证声明文件COPYING等，否则automake执行时会报错。<SPAN 
+style="BORDER-BOTTOM: #ffcc00 thin dashed; BORDER-LEFT: #ffcc00 thin dashed; BACKGROUND-COLOR: #ffff00; FONT-STYLE: normal; COLOR: #000000; BORDER-TOP: #ffcc00 thin dashed; CURSOR: auto; FONT-WEIGHT: normal; BORDER-RIGHT: #ffcc00 thin dashed; WebSaver_HHL: 0_标记1-黄底虚线框" 
+id=WebSaver_HHL>automake提供了三种软件等级：foreign、gnu和gnits，让用户选择采用，默认等级为gnu。</SPAN>在本例使用foreign等级，它只检测必须的文件。</P>
+<P>· <SPAN 
+style="BORDER-BOTTOM: #ffcc00 thin dashed; BORDER-LEFT: #ffcc00 thin dashed; BACKGROUND-COLOR: #ffff00; FONT-STYLE: normal; COLOR: #000000; BORDER-TOP: #ffcc00 thin dashed; CURSOR: auto; FONT-WEIGHT: normal; BORDER-RIGHT: #ffcc00 thin dashed; WebSaver_HHL: 0_标记1-黄底虚线框" 
+id=WebSaver_HHL>bin_PROGRAMS定义要产生的执行文件名</SPAN>。如果要产生多个执行文件，每个文件名用空格隔开。</P>
+<P>· hello_SOURCES定义“hello”这个执行程序所需要的原始文件。<SPAN 
+style="BORDER-BOTTOM: #ffcc00 thin dashed; BORDER-LEFT: #ffcc00 thin dashed; BACKGROUND-COLOR: #ffff00; FONT-STYLE: normal; COLOR: #000000; BORDER-TOP: #ffcc00 thin dashed; CURSOR: auto; FONT-WEIGHT: normal; BORDER-RIGHT: #ffcc00 thin dashed; WebSaver_HHL: 0_标记1-黄底虚线框" 
+id=WebSaver_HHL>如果”hello”这个程序是由多个原始文件所产生的，则必须把它所用到的所有原始文件都列出来，并用空格隔开。例如：若目标体“hello”需要“hello.c”、“sunq.c”、“hello.h”三个依赖文件，则定义hello_SOURCES=hello.c 
+sunq.c hello.h。</P></SPAN>
+<P>接下来可以使用automake对其生成“configure.in”文件，在这里使用选项“—adding-missing”可以让automake自动添加有一些必需的脚本文件。如下所示：<SPAN 
+style="BORDER-BOTTOM: #33ff33 solid; FONT-STYLE: normal; CURSOR: auto; FONT-WEIGHT: normal; WebSaver_HHL: 1_标记2-绿色下划线" 
+id=WebSaver_HHL></P>
+<P></SPAN><STRONG>步骤10</STRONG><STRONG>：</STRONG>运行automake --add-missing</P>
+<P>命令：</P>
+<P><SPAN 
+style="BORDER-BOTTOM: #ffcc00 thin dashed; BORDER-LEFT: #ffcc00 thin dashed; BACKGROUND-COLOR: #ffff00; FONT-STYLE: normal; COLOR: #000000; BORDER-TOP: #ffcc00 thin dashed; CURSOR: auto; FONT-WEIGHT: normal; BORDER-RIGHT: #ffcc00 thin dashed; WebSaver_HHL: 0_标记1-黄底虚线框" 
+id=WebSaver_HHL>[root@localhost auto]# automake --add-missing</SPAN></P>
+<P>可以让automake自动添加一些必需的脚本文件。</P>
+<P>生成configure depcomp install-sh missing mkinstalldirs</P>
+<P><STRONG>步骤11</STRONG><STRONG>：</STRONG>运行./configure</P>
+<P>命令：</P>
+<P><SPAN 
+style="BORDER-BOTTOM: #ffcc00 thin dashed; BORDER-LEFT: #ffcc00 thin dashed; BACKGROUND-COLOR: #ffff00; FONT-STYLE: normal; COLOR: #000000; BORDER-TOP: #ffcc00 thin dashed; CURSOR: auto; FONT-WEIGHT: normal; BORDER-RIGHT: #ffcc00 thin dashed; WebSaver_HHL: 0_标记1-黄底虚线框" 
+id=WebSaver_HHL>[root@localhost auto]# ./configure</SPAN></P>
+<P><STRONG>步骤12</STRONG><STRONG>：</STRONG>运行make</P>
+<P>命令：</P>
+<P><SPAN 
+style="BORDER-BOTTOM: #ffcc00 thin dashed; BORDER-LEFT: #ffcc00 thin dashed; BACKGROUND-COLOR: #ffff00; FONT-STYLE: normal; COLOR: #000000; BORDER-TOP: #ffcc00 thin dashed; CURSOR: auto; FONT-WEIGHT: normal; BORDER-RIGHT: #ffcc00 thin dashed; WebSaver_HHL: 0_标记1-黄底虚线框" 
+id=WebSaver_HHL>[root@localhost auto]# make</SPAN></P>
+<P>显示内容如下：</P>
+<P>make all-am</P>
+<P>make[1]: Entering directory `/home/auto'</P>
+<P>source='hello.c' object='hello.o' libtool=no \</P>
+<P>depfile='.deps/hello.Po' tmpdepfile='.deps/hello.TPo' \</P>
+<P>depmode=gcc3 /bin/sh ./depcomp \</P>
+<P>gcc -DHAVE_CONFIG_H -I. -I. -I. -g -O2 -c `test -f 'hello.c' || echo 
+'./'`hello.c</P>
+<P>gcc -g -O2 -o hello hello.o</P>
+<P>make[1]: Leaving directory `/home/auto'</P>
+<P>此时生成hello可执行文件。</P>
+<P><STRONG>步骤13</STRONG><STRONG>：</STRONG>执行./hello</P>
+<P>命令：</P>
+<P><SPAN 
+style="BORDER-BOTTOM: #ffcc00 thin dashed; BORDER-LEFT: #ffcc00 thin dashed; BACKGROUND-COLOR: #ffff00; FONT-STYLE: normal; COLOR: #000000; BORDER-TOP: #ffcc00 thin dashed; CURSOR: auto; FONT-WEIGHT: normal; BORDER-RIGHT: #ffcc00 thin dashed; WebSaver_HHL: 0_标记1-黄底虚线框" 
+id=WebSaver_HHL>[root@localhost auto]# ./hello</SPAN></P>
+<P>显示结果如下：</P>
+<P>Hello world!</P>
+<P><STRONG>步骤14</STRONG><STRONG>：</STRONG>运行make install</P>
+<P>命令：</P>
+<P><SPAN 
+style="BORDER-BOTTOM: #ffcc00 thin dashed; BORDER-LEFT: #ffcc00 thin dashed; BACKGROUND-COLOR: #ffff00; FONT-STYLE: normal; COLOR: #000000; BORDER-TOP: #ffcc00 thin dashed; CURSOR: auto; FONT-WEIGHT: normal; BORDER-RIGHT: #ffcc00 thin dashed; WebSaver_HHL: 0_标记1-黄底虚线框" 
+id=WebSaver_HHL>[root@localhost auto]# make install</P>
+<P>把程序安装到系统目录下。</SPAN></P>
+<P>[root@localhost auto]# hello</P>
+<P>Hello world!</P>
+<P><STRONG>步骤15</STRONG><STRONG>：</STRONG>运行make dist</P>
+<P>命令：</P>
+<P>[root@localhost auto]# make dist</P>
+<P>出现问题</P>
+<P><STRONG>make: *** No rule to make target `README', needed by `distdir'. 
+Stop.</STRONG></P>
+<P>没有生成hello-1.o.tar.gz</P>
+<P><STRONG>步骤16</STRONG><STRONG>：</STRONG>运行make clean</P>
+<P>命令：</P>
+<P>[root@localhost auto]# make clean</P>
+<P>显示如下：</P>
+<P>test -z "hello" || rm -f hello</P>
+<P>rm -f *.o core *.core</P>
+<P>此时.o文件及可执行文件都会删除，也就是说hello及hello.o文件都删除了。</P></DIV>
+<SCRIPT>function DocmanSymError(){ return true;}window.onerror = DocmanSymError;</SCRIPT>
+</BODY></HTML>
